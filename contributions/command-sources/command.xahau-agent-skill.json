@@ -1,0 +1,1317 @@
+{
+  "schema": "guard.command-extension-source.v1",
+  "extension": {
+    "extension_id": "command.xahau-agent-skill",
+    "version": "1.0.0",
+    "name": "Xahau Agent Skill protection",
+    "description": "Guards the xahau-agent-skill ceremony: xahau builds unsigned, hash-bound transaction proposals and never signs or submits; xahau-payload turns a human-approved proposal hash into a Xaman sign request, and the wallet owner's phone tap in Xaman is the only approval that moves funds. Local policy (network lock, spend limits, destination allowlist) gates every payload before it is created. Proposal, payload, and configuration commands review; read-only queries stay inert.",
+    "action_classes": [
+      "xahau transaction proposal",
+      "xaman payload creation",
+      "skill configuration",
+      "xahau read-only query"
+    ],
+    "risk_classes": [
+      "financial_transaction"
+    ],
+    "safer_alternatives": [
+      "Review the full proposal ceremony and its hash before approving a payload.",
+      "Keep the policy network_lock on xahau-testnet until you deliberately opt in to mainnet."
+    ],
+    "reference_urls": [
+      "https://github.com/terramike/xahau-agent-skill"
+    ],
+    "required": false,
+    "source": "built-in",
+    "aliases": [],
+    "dependencies": [],
+    "conflicts": [],
+    "ecosystem_ids": [],
+    "executables": [
+      "xahau",
+      "xahau-payload",
+      "xmerch"
+    ],
+    "project_markers": [],
+    "permissions": [
+      {
+        "permission_id": "command.xahau-agent-skill.permission.propose-payment",
+        "implementation_version": "1.0.0",
+        "label": "Propose Xahau payments, Remits and trustlines",
+        "description": "xahau builds unsigned Payment, Remit and TrustSet proposals (send, remit, trustline). It never signs or submits; every proposal is hash-bound and needs human approval of its exact hash before xahau-payload can act on it.",
+        "risk_tier": "high",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Review the full proposal ceremony before approving its hash.",
+          "Confirm the destination address out-of-band."
+        ],
+        "example_command": "xahau send --to r9e34ga9YxYHYoCe7UtWWpuLjp4iKs3gkB --amount 0.1 --ccy XAH"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.propose-claim",
+        "implementation_version": "1.0.0",
+        "label": "Propose reward claims and imports",
+        "description": "xahau claim builds unsigned ClaimReward proposals (the XAH genesis reward and IOU reward programmes); xahau import builds the Xahau-side Burn2Mint Import proposal. Neither signs or submits.",
+        "risk_tier": "high",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Check the claim is actually due; a premature claim still burns the fee."
+        ],
+        "example_command": "xahau claim"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.propose-uritoken",
+        "implementation_version": "1.0.0",
+        "label": "Propose URIToken actions",
+        "description": "xahau builds unsigned URIToken proposals (uritoken-mint, uritoken-buy, uritoken-burn). It never signs or submits; each proposal is hash-bound for human approval.",
+        "risk_tier": "high",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Verify the URIToken ID and issuer out-of-band before approving."
+        ],
+        "example_command": "xahau uritoken-mint --uri https://example.com/token.json"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.propose-pwa",
+        "implementation_version": "1.0.0",
+        "label": "Publish a PWALoader page",
+        "description": "xahau pwa-publish builds an AccountSet proposal carrying only the AppLoader document (at most 4096 bytes). The policy schema rejects every other account-setting field, so this path cannot change flags, keys, or signers.",
+        "risk_tier": "high",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Review the exact page bytes before approving; what you approve is what is published."
+        ],
+        "example_command": "xahau pwa-publish --file page.html"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.payload",
+        "implementation_version": "1.0.0",
+        "label": "Create Xaman payloads from approved proposals",
+        "description": "xahau-payload send is the sole path from a proposal to a Xaman sign request. It is bound to the human-approved proposal hash, re-checks policy and current ledger state (including destination Hooks) at creation time, and reserves spend before creating anything. The wallet owner's phone tap in Xaman remains the only step that can move funds.",
+        "risk_tier": "critical",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xaman payload creation"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Approve only the exact hash you reviewed.",
+          "If a payload outcome is ambiguous, reconcile with resume; never resubmit."
+        ],
+        "example_command": "xahau-payload send --hash <proposal-hash>"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.configure",
+        "implementation_version": "1.0.0",
+        "label": "Configure the skill and its policy",
+        "description": "xahau setup writes the local config (address and network only, never keys); xahau init-policy writes the local policy that gates every payload: network lock, spend limits, and the destination allowlist. xahau-payload reset-spend clears a corrupt spend ledger so payloads can resume. These commands set the cage every other command runs in.",
+        "risk_tier": "high",
+        "baseline_floor": "review",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "skill configuration"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Treat policy edits like key ceremonies: deliberate, reviewed, and rare.",
+          "Keep network_lock on xahau-testnet until you deliberately opt in."
+        ],
+        "example_command": "xahau init-policy"
+      },
+      {
+        "permission_id": "command.xahau-agent-skill.permission.read",
+        "implementation_version": "1.0.0",
+        "label": "Read-only Xahau queries",
+        "description": "Balance, quote, offers, Hook inspection, price-oracle, PWA, known-asset, network and reconcile reads, plus xmerch storefront browsing and official checkout links. No transaction is built, signed, or submitted, and xmerch checkout only hands the human the merchant's official checkout URL.",
+        "risk_tier": "low",
+        "baseline_floor": "allow",
+        "default_enabled": true,
+        "configurable": true,
+        "typed_capabilities": [],
+        "action_classes": [
+          "xahau read-only query"
+        ],
+        "dependencies": [],
+        "conflicts": [],
+        "implied_permissions": [],
+        "introduced_version": "1.0.0",
+        "deprecated": false,
+        "safer_guidance": [
+          "Read-only inspection does not move funds."
+        ],
+        "example_command": "xahau balance"
+      }
+    ],
+    "rules": [
+      {
+        "rule_id": "command.xahau-agent-skill.propose-payment",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.propose-payment",
+        "title": "Xahau payment / Remit / trustline proposal",
+        "description": "Matches xahau send, remit and trustline: unsigned Payment, Remit and TrustSet proposals awaiting hash-bound human approval.",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "safer_alternatives": [
+          "Confirm the destination address out-of-band before approving."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "send"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "remit"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "trustline"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau send/remit/trustline help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "send"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "remit"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "trustline"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau send/remit/trustline help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "send"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "remit"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "trustline"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.propose-claim",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.propose-claim",
+        "title": "Xahau reward claim / import proposal",
+        "description": "Matches xahau claim and import: unsigned ClaimReward and Import proposals awaiting hash-bound human approval.",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "safer_alternatives": [
+          "Check the claim is due before approving; a premature claim burns the fee."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "claim"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "import"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau claim/import help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "claim"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "import"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau claim/import help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "claim"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "import"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.propose-uritoken",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.propose-uritoken",
+        "title": "Xahau URIToken proposal",
+        "description": "Matches xahau uritoken-mint, uritoken-buy and uritoken-burn: unsigned URIToken proposals awaiting hash-bound human approval.",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "safer_alternatives": [
+          "Verify the URIToken ID and issuer out-of-band before approving."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "uritoken-mint"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "uritoken-buy"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "uritoken-burn"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau uritoken-mint/uritoken-buy/uritoken-burn help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-mint"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-buy"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-burn"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau uritoken-mint/uritoken-buy/uritoken-burn help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-mint"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-buy"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "uritoken-burn"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.propose-pwa",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.propose-pwa",
+        "title": "Xahau PWALoader publish proposal",
+        "description": "Matches xahau pwa-publish: an AccountSet proposal carrying only the AppLoader document; the policy schema rejects every other account-setting field.",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xahau transaction proposal"
+        ],
+        "safer_alternatives": [
+          "Review the exact page bytes before approving."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "pwa-publish"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau pwa-publish help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "pwa-publish"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau pwa-publish help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "pwa-publish"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.payload-approval",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.payload",
+        "title": "Xahau hash-bound payload creation",
+        "description": "Matches xahau-payload send --hash: the sole path from an approved proposal to a Xaman sign request. Creation is bound to the reviewed proposal hash and policy-gated; the phone tap that follows is the last human gate before funds move.",
+        "severity": "critical",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xaman payload creation"
+        ],
+        "safer_alternatives": [
+          "Approve only the exact hash you reviewed out-of-band."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau-payload"
+                ],
+                "subcommands": [
+                  "send"
+                ],
+                "allow_leading_options": false,
+                "required_flags": [
+                  "--hash"
+                ]
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau-payload send help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "send"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau-payload send help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "send"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "list",
+            "title": "xahau-payload saved proposal list (--list / list)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--list"
+                    ],
+                    "forbidden_flags": [
+                      "send"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "list"
+                    ],
+                    "allow_leading_options": false
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "resume",
+            "title": "xahau-payload resume (reconcile an existing payload)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "resume"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--hash"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "spend-status",
+            "title": "xahau-payload spend-status (spend-ledger health)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "spend-status"
+                    ],
+                    "allow_leading_options": false
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.payload-reset",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.configure",
+        "title": "Spend-ledger reset",
+        "description": "Matches xahau-payload reset-spend: explicitly clears a corrupt spend ledger so payload creation can resume. It weakens a fail-closed stop, so it is never silent.",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "skill configuration"
+        ],
+        "safer_alternatives": [
+          "Reset only after recovering or accounting for every ambiguous payload."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau-payload"
+                ],
+                "subcommands": [
+                  "reset-spend"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau-payload reset-spend help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "reset-spend"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau-payload reset-spend help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau-payload"
+                    ],
+                    "subcommands": [
+                      "reset-spend"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.configure",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.configure",
+        "title": "Skill setup and policy creation",
+        "description": "Matches xahau setup and init-policy: writes the local config (address and network only) and the policy file that gates every payload (network lock, spend limits, destination allowlist).",
+        "severity": "high",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "skill configuration"
+        ],
+        "safer_alternatives": [
+          "Keep network_lock on xahau-testnet until you deliberately opt in."
+        ],
+        "default_mode": "review",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "setup"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "init-policy"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        },
+        "safe_variants": [
+          {
+            "variant_id": "help",
+            "title": "xahau setup/init-policy help (--help)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "setup"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "init-policy"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "--help"
+                    ]
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "variant_id": "short-help",
+            "title": "xahau setup/init-policy help (-h)",
+            "matcher": {
+              "op": "any.v1",
+              "config": {},
+              "matchers": [
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "setup"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                },
+                {
+                  "op": "executable.v1",
+                  "config": {
+                    "executables": [
+                      "xahau"
+                    ],
+                    "subcommands": [
+                      "init-policy"
+                    ],
+                    "allow_leading_options": false,
+                    "required_flags": [
+                      "-h"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "rule_id": "command.xahau-agent-skill.read-only",
+        "rule_version": "1.0.0",
+        "permission_id": "command.xahau-agent-skill.permission.read",
+        "title": "Xahau read-only query",
+        "description": "Matches xahau read-only subcommands and xmerch browsing/checkout-link commands. Nothing is built, signed, or submitted.",
+        "severity": "low",
+        "risk_classes": [
+          "financial_transaction"
+        ],
+        "action_classes": [
+          "xahau read-only query"
+        ],
+        "safer_alternatives": [
+          "Read-only inspection does not move funds."
+        ],
+        "default_mode": "disabled",
+        "matcher": {
+          "op": "any.v1",
+          "config": {},
+          "matchers": [
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "balance"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "quote"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "offers"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "hook"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "oracle"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "pwa"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "assets"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "network"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xahau"
+                ],
+                "subcommands": [
+                  "reconcile"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xmerch"
+                ],
+                "subcommands": [
+                  "shop"
+                ],
+                "allow_leading_options": false
+              }
+            },
+            {
+              "op": "executable.v1",
+              "config": {
+                "executables": [
+                  "xmerch"
+                ],
+                "subcommands": [
+                  "checkout"
+                ],
+                "allow_leading_options": false
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
